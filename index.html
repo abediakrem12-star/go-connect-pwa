@@ -1,1 +1,323 @@
-index.html
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GO CONNECT — የትራንስፖርት እና ሎጂስቲክስ መድረክ</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#0B0F19" />
+  <style>
+    :root {
+      --bg: #0B0F19;
+      --card: #131A2A;
+      --gold: #F5B82E;
+      --gold-dark: #D99B16;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --border: #1E293B;
+      --success: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      background: linear-gradient(135deg, #111827, #0B0F19);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { font-size: 1.35rem; font-weight: 800; letter-spacing: 1px; color: var(--gold); }
+    .logo span { color: #fff; }
+    .badge { background: rgba(245, 184, 46, 0.15); color: var(--gold); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+    .container { max-width: 600px; margin: 0 auto; padding: 16px; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 10px 6px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .tab-btn.active { background: var(--gold); color: #0B0F19; border-color: var(--gold); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    h2 { font-size: 1.1rem; margin-bottom: 12px; color: var(--gold); display: flex; align-items: center; gap: 8px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; margin-top: 10px; }
+    input, select {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0B0F19; color: #fff; font-size: 0.95rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    .vehicle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .v-item {
+      background: #0B0F19; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 6px; text-align: center; cursor: pointer; font-size: 0.8rem;
+    }
+    .v-item.selected { border-color: var(--gold); background: rgba(245, 184, 46, 0.12); color: var(--gold); font-weight: 700; }
+    .v-icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+    .price-box {
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 12px; border-radius: 12px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .btn-primary {
+      width: 100%; background: var(--gold); color: #0B0F19; border: none; padding: 14px;
+      border-radius: 12px; font-size: 1rem; font-weight: 800; margin-top: 14px; cursor: pointer;
+    }
+    .btn-primary:active { background: var(--gold-dark); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .list-item {
+      background: #0B0F19; border: 1px solid var(--border); padding: 12px;
+      border-radius: 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .status-pill { font-size: 0.75rem; padding: 4px 8px; border-radius: 8px; background: rgba(16, 185, 129, 0.2); color: var(--success); font-weight: 600; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-card { background: #0B0F19; padding: 14px; border-radius: 12px; border: 1px solid var(--border); }
+    .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--gold); margin-top: 4px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--success); color: #fff; padding: 12px 20px; border-radius: 30px;
+      font-weight: 600; font-size: 0.9rem; display: none; z-index: 999; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GO <span>CONNECT</span></div>
+  <div class="badge">ድሬዳዋ • ኢትዮጵያ</div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('ride', this)">🚕 ጉዞ ጥሪ</button>
+    <button class="tab-btn" onclick="switchTab('ticket', this)">🎫 ትኬት</button>
+    <button class="tab-btn" onclick="switchTab('cargo', this)">🚚 ጭነት</button>
+    <button class="tab-btn" onclick="switchTab('driver', this)">🚘 ሹፌር/Admin</button>
+  </div>
+
+  <!-- 1. የከተማ ውስጥ ጉዞ (Ride Hailing) -->
+  <div id="ride" class="section active">
+    <div class="card">
+      <h2>📍 በአቅራቢያ ያሉ ተሽከርካሪዎችን ይጥሩ</h2>
+      <label>መነሻ ቦታ (Pickup)</label>
+      <input type="text" id="pickup" value="ቀይ ባህር አካባቢ፣ ድሬዳዋ" />
+      <label>መድረሻ ቦታ (Destination)</label>
+      <input type="text" id="dropoff" placeholder="ለምሳሌ፡ ገንደ ቆሬ፣ አሸዋ፣ ሳቢያን..." />
+
+      <label>የተሽከርካሪ አይነት ይምረጡ</label>
+      <div class="vehicle-grid">
+        <div class="v-item selected" onclick="selectVehicle(this, 'ባጃጅ', 120)">
+          <span class="v-icon">🛺</span>ባጃጅ<br><small>120 ብር</small>
+        </div>
+        <div class="v-item" onclick="selectVehicle(this, 'ታክሲ / ሚኒባስ', 250)">
+          <span class="v-icon">🚐</span>ታክሲ<br><small>250 ብር</small>
+        </div>
+        <div class="v-item" onclick="selectVehicle(this, 'የግል መኪና', 400)">
+          <span class="v-icon">🚘</span>የግል መኪና<br><small>400 ብር</small>
+        </div>
+      </div>
+
+      <div class="price-box">
+        <div>
+          <small style="color:var(--muted)">ግምታዊ የጉዞ ዋጋ</small>
+          <div style="font-weight:800; font-size:1.1rem;" id="ridePrice">120 ብር</div>
+        </div>
+        <div class="badge" id="selectedVehicleName">ባጃጅ</div>
+      </div>
+
+      <button class="btn-primary" onclick="bookRide()">ሹፌር አሁን ጥራ</button>
+    </div>
+
+    <div class="card">
+      <h2>🕒 የቅርብ ጊዜ ትዕዛዞች</h2>
+      <div id="rideHistory">
+        <div class="list-item">
+          <div>
+            <strong>ቀይ ባህር ➝ ሳቢያን</strong><br>
+            <small style="color:var(--muted)">ባጃጅ • 120 ብር</small>
+          </div>
+          <span class="status-pill">ተጠናቋል</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. የረጅም ርቀት ትኬት (Bus Ticket Booking) -->
+  <div id="ticket" class="section">
+    <div class="card">
+      <h2>🎫 የቅድሚያ መቀመጫ እና ትኬት ምዝገባ</h2>
+      <label>መነሻ ከተማ</label>
+      <select id="fromCity">
+        <option>ድሬዳዋ</option>
+        <option>አዲስ አበባ</option>
+        <option>ሐረር</option>
+        <option>ጅግጅጋ</option>
+        <option>አዳማ</option>
+      </select>
+      <label>መድረሻ ከተማ</label>
+      <select id="toCity">
+        <option>አዲስ አበባ</option>
+        <option>ድሬዳዋ</option>
+        <option>ሐረር</option>
+        <option>ጅግጅጋ</option>
+        <option>አዳማ</option>
+      </select>
+      <label>የጉዞ ቀን</label>
+      <input type="date" id="travelDate" />
+      <label>የተሽከርካሪ ደረጃ</label>
+      <select id="busType">
+        <option value="1450">ልዩ አውቶቡስ (VIP Bus) - 1,450 ብር</option>
+        <option value="950">መደበኛ አውቶቡስ - 950 ብር</option>
+        <option value="650">ሚኒባስ (Dolphin) - 650 ብር</option>
+      </select>
+      <button class="btn-primary" onclick="bookTicket()">ዲጂታል ትኬት ቁረጥ</button>
+    </div>
+    <div id="ticketList"></div>
+  </div>
+
+  <!-- 3. የጭነት ማጓጓዣ (Cargo) -->
+  <div id="cargo" class="section">
+    <div class="card">
+      <h2>🚚 የጭነት ማጓጓዣ ጥያቄ</h2>
+      <label>የጭነቱ አይነት</label>
+      <input type="text" id="cargoType" placeholder="ለምሳሌ፡ የግንባታ እቃ፣ የቤት እቃ፣ ሸቀጣሸቀጥ..." />
+      <label>ክብደት (በኩንታል / ቶን)</label>
+      <input type="text" id="cargoWeight" placeholder="ለምሳሌ፡ 20 ኩንታል" />
+      <label>መነሻ እና መድረሻ</label>
+      <input type="text" id="cargoRoute" placeholder="ለምሳሌ፡ ከድሬዳዋ ኢንዱስትሪ መንደር ወደ ሐረር" />
+      <button class="btn-primary" onclick="bookCargo()">የጭነት መኪና ፈልግ</button>
+    </div>
+    <div id="cargoList"></div>
+  </div>
+
+  <!-- 4. ሹፌር እና አስተዳዳሪ (Driver & Admin) -->
+  <div id="driver" class="section">
+    <div class="card">
+      <h2>📊 የGO CONNECT አስተዳደር (Admin & Driver)</h2>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <small style="color:var(--muted)">ጠቅላላ ገቢ (ዛሬ)</small>
+          <div class="stat-val" id="totalRev">14,500 ብር</div>
+        </div>
+        <div class="stat-card">
+          <small style="color:var(--muted)">የኩባንያ ኮሚሽን (5%)</small>
+          <div class="stat-val" id="commRev">725 ብር</div>
+        </div>
+        <div class="stat-card">
+          <small style="color:var(--muted)">ንቁ ሹፌሮች</small>
+          <div class="stat-val">48</div>
+        </div>
+        <div class="stat-card">
+          <small style="color:var(--muted)">የተፈጸሙ ጉዞዎች</small>
+          <div class="stat-val" id="tripCount">64</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🚘 የሹፌር ምዝገባ</h2>
+      <label>ሙሉ ስም</label>
+      <input type="text" id="driverName" placeholder="የሹፌሩ ሙሉ ስም" />
+      <label>የሰሌዳ ቁጥር</label>
+      <input type="text" id="plateNum" placeholder="ለምሳሌ፡ ድሬ 03-A12345" />
+      <button class="btn-primary" onclick="registerDriver()">ሹፌር መዝግብ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">ትዕዛዝዎ በተሳካ ሁኔታ ተልኳል!</div>
+
+<script>
+  let currentVehicle = 'ባጃጅ';
+  let currentPrice = 120;
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function selectVehicle(el, name, price) {
+    document.querySelectorAll('.v-item').forEach(v => v.classList.remove('selected'));
+    el.classList.add('selected');
+    currentVehicle = name;
+    currentPrice = price;
+    document.getElementById('ridePrice').innerText = price + ' ብር';
+    document.getElementById('selectedVehicleName').innerText = name;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+  }
+
+  function bookRide() {
+    const p = document.getElementById('pickup').value;
+    const d = document.getElementById('dropoff').value || 'መሃል ከተማ';
+    const html = `
+      <div class="list-item">
+        <div>
+          <strong>${p} ➝ ${d}</strong><br>
+          <small style="color:var(--muted)">${currentVehicle} • ${currentPrice} ብር</small>
+        </div>
+        <span class="status-pill">ሹፌር ተመድቧል</span>
+      </div>`;
+    document.getElementById('rideHistory').insertAdjacentHTML('afterbegin', html);
+    showToast('✅ ' + currentVehicle + ' ሹፌር ወደ እርስዎ እየመጣ ነው!');
+  }
+
+  function bookTicket() {
+    const from = document.getElementById('fromCity').value;
+    const to = document.getElementById('toCity').value;
+    const price = document.getElementById('busType').value;
+    const code = 'GC-' + Math.floor(1000 + Math.random() * 9000);
+    const html = `
+      <div class="card" style="border-color:var(--gold)">
+        <div style="display:flex; justify-content:space-between;">
+          <strong style="color:var(--gold)">ዲጂታል ትኬት #${code}</strong>
+          <span class="status-pill">ተከፍሏል</span>
+        </div>
+        <p style="margin-top:8px;">መስመር፡ <strong>${from} ➝ ${to}</strong></p>
+        <p style="color:var(--muted); font-size:0.85rem;">ክፍያ፡ ${price} ብር • መቀመጫ፡ A4</p>
+      </div>`;
+    document.getElementById('ticketList').insertAdjacentHTML('afterbegin', html);
+    showToast('🎫 ዲጂታል ትኬትዎ (# ' + code + ') ተዘጋጅቷል!');
+  }
+
+  function bookCargo() {
+    const type = document.getElementById('cargoType').value || 'ጠቅላላ ጭነት';
+    const route = document.getElementById('cargoRoute').value || 'ድሬዳዋ';
+    const html = `
+      <div class="card">
+        <strong>🚚 ${type}</strong>
+        <p style="color:var(--muted); font-size:0.85rem; margin-top:4px;">መስመር፡ ${route}</p>
+        <span class="status-pill" style="display:inline-block; margin-top:8px;">የጭነት መኪና እየተፈለገ ነው</span>
+      </div>`;
+    document.getElementById('cargoList').insertAdjacentHTML('afterbegin', html);
+    showToast('🚚 የጭነት ጥያቄዎ ለአሽከርካሪዎች ተልኳል!');
+  }
+
+  function registerDriver() {
+    const name = document.getElementById('driverName').value;
+    if (!name) return showToast('እባክዎ የሹፌር ስም ያስገቡ');
+    showToast('✅ ሹፌር ' + name + ' በተሳካ ሁኔታ ተመዝግቧል!');
+    document.getElementById('driverName').value = '';
+    document.getElementById('plateNum').value = '';
+  }
+</script>
+</body>
+</html>
+
+
